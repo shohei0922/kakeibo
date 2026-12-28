@@ -18,6 +18,9 @@ interface CategoryDao {
     @Query("SELECT * FROM categories WHERE isHidden = 0 ORDER BY sortOrder")
     fun observeVisible(): Flow<List<Category>>
 
+    @Query("SELECT * FROM categories WHERE id = :id")
+    suspend fun getById(id: Long): Category?
+
     // 重複チェック用
     @Query("SELECT COUNT(*) FROM categories WHERE name = :name")
     suspend fun countByName(name: String): Int

@@ -79,7 +79,14 @@ class ExpenseEditViewModel(
         categoryRepository.observeAll().collect { all ->
             // 非表示のカテゴリは出さない。ただし編集中の支出がもともと使っているものは残す
             val choices = all.filter { !it.isHidden || it.id == original?.categoryId }
-            _uiState.update { it.copy(categories = choices, isLoading = false) }
+            edit { state ->
+                state.copy(
+                    categories = choices,
+                    // 選んでいたカテゴリが管理画面で非表示にされたら、選び直してもらう
+                    selectedCategoryId = state.selectedCategoryId?.takeIf { id -> choices.any { it.id == id } },
+                    isLoading = false,
+                )
+            }
         }
     }
 
