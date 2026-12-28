@@ -47,6 +47,7 @@ import java.time.YearMonth
 @Composable
 fun ExpenseListScreen(
     snackbarHostState: SnackbarHostState,
+    bottomBar: @Composable () -> Unit,
     onAddClick: () -> Unit,
     onExpenseClick: (Long) -> Unit,
     onCategorySettingsClick: () -> Unit,
@@ -56,6 +57,7 @@ fun ExpenseListScreen(
     ExpenseListContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
+        bottomBar = bottomBar,
         onPreviousMonth = viewModel::onPreviousMonth,
         onNextMonth = viewModel::onNextMonth,
         onAddClick = onAddClick,
@@ -70,6 +72,7 @@ fun ExpenseListScreen(
 private fun ExpenseListContent(
     uiState: ExpenseListUiState,
     snackbarHostState: SnackbarHostState,
+    bottomBar: @Composable () -> Unit,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onAddClick: () -> Unit,
@@ -87,6 +90,7 @@ private fun ExpenseListContent(
                 },
             )
         },
+        bottomBar = bottomBar,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
@@ -214,6 +218,7 @@ private fun ExpenseListPreview() {
                 isLoading = false,
             ),
             snackbarHostState = remember { SnackbarHostState() },
+            bottomBar = {},
             onPreviousMonth = {}, onNextMonth = {}, onAddClick = {},
             onExpenseClick = {}, onCategorySettingsClick = {},
         )
@@ -227,6 +232,7 @@ private fun ExpenseListEmptyPreview() {
         ExpenseListContent(
             uiState = ExpenseListUiState(YearMonth.of(2026, 9), isLoading = false),
             snackbarHostState = remember { SnackbarHostState() },
+            bottomBar = {},
             onPreviousMonth = {}, onNextMonth = {}, onAddClick = {},
             onExpenseClick = {}, onCategorySettingsClick = {},
         )

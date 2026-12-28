@@ -25,10 +25,11 @@ interface ExpenseDao {
     )
     fun observeInRange(start: LocalDate, end: LocalDate): Flow<List<ExpenseWithCategoryName>>
 
-    // 集計画面用:期間内のカテゴリ別合計を、金額の大きい順に取得
+    // 集計画面用:期間内のカテゴリ別の合計と件数を、金額の大きい順に取得
     @Query(
         """
-        SELECT c.id AS categoryId, c.name AS categoryName, SUM(e.amount) AS total
+        SELECT c.id AS categoryId, c.name AS categoryName, SUM(e.amount) AS total,
+               COUNT(*) AS count
         FROM expenses AS e
         INNER JOIN categories AS c ON e.categoryId = c.id
         WHERE e.date BETWEEN :start AND :end
@@ -61,4 +62,5 @@ data class CategoryTotal(
     val categoryId: Long,
     val categoryName: String,
     val total: Long,
+    val count: Int,
 )

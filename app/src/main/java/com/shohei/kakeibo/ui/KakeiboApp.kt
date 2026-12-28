@@ -1,23 +1,32 @@
 package com.shohei.kakeibo.ui
 
 import android.widget.Toast
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.shohei.kakeibo.R
 import com.shohei.kakeibo.ui.edit.EditResult
 import com.shohei.kakeibo.ui.edit.ExpenseEditScreen
 import com.shohei.kakeibo.ui.list.ExpenseListScreen
+import com.shohei.kakeibo.ui.summary.SummaryScreen
 import kotlinx.coroutines.launch
 
 private object Routes {
     const val LIST = "list"
+    const val SUMMARY = "summary"
     const val EDIT = "edit?expenseId={expenseId}"
 
     fun edit(expenseId: Long? = null) = if (expenseId == null) "edit" else "edit?expenseId=$expenseId"
@@ -40,10 +49,16 @@ fun KakeiboApp() {
         composable(Routes.LIST) {
             ExpenseListScreen(
                 snackbarHostState = snackbarHostState,
+                bottomBar = { MainNavigationBar(navController, current = Routes.LIST) },
                 // launchSingleTop:連打しても同じ画面を重ねて開かない
                 onAddClick = { navController.navigate(Routes.edit()) { launchSingleTop = true } },
                 onExpenseClick = { id -> navController.navigate(Routes.edit(id)) { launchSingleTop = true } },
                 onCategorySettingsClick = showNotReady,
+            )
+        }
+        composable(Routes.SUMMARY) {
+            SummaryScreen(
+                bottomBar = { MainNavigationBar(navController, current = Routes.SUMMARY) },
             )
         }
         composable(
@@ -68,6 +83,30 @@ fun KakeiboApp() {
                 onEditCategoriesClick = showNotReady,
             )
         }
+    }
+}
+
+// 画面下の「一覧/集計」。一覧を土台にして、集計はその上に1枚だけ重ねる
+@Composable
+private fun MainNavigationBar(navController: NavController, current: String) {
+    NavigationBar {
+        NavigationBarItem(
+            selected = current == Routes.LIST,
+            onClick = { navController.popBackStack(Routes.LIST, inclusive = false) },
+            icon = { Icon(painterResource(R.drawable.ic_list), contentDescription = null) },
+            label = { Text("一覧") },
+        )
+        NavigationBarItem(
+            selected = current == Routes.SUMMARY,
+            onClick = {
+                navController.navigate(Routes.SUMMARY) {
+                    popUpTo(Routes.LIST)
+                    launchSingleTop = true
+                }
+            },
+            icon = { Icon(painterResource(R.drawable.ic_chart), contentDescription = null) },
+            label = { Text("集計") },
+        )
     }
 }
 

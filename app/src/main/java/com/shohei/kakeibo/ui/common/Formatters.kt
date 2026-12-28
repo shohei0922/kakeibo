@@ -14,6 +14,9 @@ private val monthFormatter = DateTimeFormatter.ofPattern("yyyy年M月", Locale.J
 fun formatYen(amount: Long): String =
     "¥" + NumberFormat.getIntegerInstance(Locale.JAPAN).format(amount)
 
+// 0.365 -> 36.5%(小数第2位を四捨五入)
+fun formatPercent(ratio: Double): String = String.format(Locale.JAPAN, "%.1f%%", ratio * 100)
+
 // 例:9月25日(金)
 fun formatDay(date: LocalDate): String = date.format(dayFormatter)
 
