@@ -19,10 +19,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -43,6 +46,7 @@ import java.time.YearMonth
 // ViewModelとつなぐ入口
 @Composable
 fun ExpenseListScreen(
+    snackbarHostState: SnackbarHostState,
     onAddClick: () -> Unit,
     onExpenseClick: (Long) -> Unit,
     onCategorySettingsClick: () -> Unit,
@@ -51,6 +55,7 @@ fun ExpenseListScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     ExpenseListContent(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         onPreviousMonth = viewModel::onPreviousMonth,
         onNextMonth = viewModel::onNextMonth,
         onAddClick = onAddClick,
@@ -64,6 +69,7 @@ fun ExpenseListScreen(
 @Composable
 private fun ExpenseListContent(
     uiState: ExpenseListUiState,
+    snackbarHostState: SnackbarHostState,
     onPreviousMonth: () -> Unit,
     onNextMonth: () -> Unit,
     onAddClick: () -> Unit,
@@ -81,6 +87,7 @@ private fun ExpenseListContent(
                 },
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             FloatingActionButton(onClick = onAddClick) {
                 Icon(painterResource(R.drawable.ic_add), contentDescription = "支出を追加")
@@ -206,6 +213,7 @@ private fun ExpenseListPreview() {
                 ),
                 isLoading = false,
             ),
+            snackbarHostState = remember { SnackbarHostState() },
             onPreviousMonth = {}, onNextMonth = {}, onAddClick = {},
             onExpenseClick = {}, onCategorySettingsClick = {},
         )
@@ -218,6 +226,7 @@ private fun ExpenseListEmptyPreview() {
     KakeiboTheme(dynamicColor = false) {
         ExpenseListContent(
             uiState = ExpenseListUiState(YearMonth.of(2026, 9), isLoading = false),
+            snackbarHostState = remember { SnackbarHostState() },
             onPreviousMonth = {}, onNextMonth = {}, onAddClick = {},
             onExpenseClick = {}, onCategorySettingsClick = {},
         )
