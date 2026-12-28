@@ -105,7 +105,10 @@ private fun CategoryRow(row: CategorySummary) {
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Text(
                 row.categoryName,
                 modifier = Modifier.weight(1f),
@@ -115,7 +118,7 @@ private fun CategoryRow(row: CategorySummary) {
             Text(formatYen(row.total))
             Text(
                 formatPercent(row.ratio),
-                modifier = Modifier.widthIn(min = 64.dp),
+                modifier = Modifier.widthIn(min = 56.dp),
                 textAlign = TextAlign.End,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +43,8 @@ import com.shohei.kakeibo.ui.common.formatYen
 import com.shohei.kakeibo.ui.theme.KakeiboTheme
 import java.time.LocalDate
 import java.time.YearMonth
+
+private const val LARGE_FONT_SCALE = 1.3f
 
 // ViewModelとつなぐ入口
 @Composable
@@ -176,22 +179,35 @@ private fun ExpenseRow(expense: ExpenseItem, onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            expense.categoryName,
-            modifier = Modifier.weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Text(
-            expense.memo,
-            modifier = Modifier.weight(1.5f),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        // 文字サイズが大きい設定では横に並べると入りきらないので、メモを下の段に置く
+        if (LocalDensity.current.fontScale >= LARGE_FONT_SCALE) {
+            Column(Modifier.weight(1f)) {
+                CategoryName(expense.categoryName)
+                if (expense.memo.isNotEmpty()) Memo(expense.memo)
+            }
+        } else {
+            CategoryName(expense.categoryName, Modifier.weight(1f))
+            if (expense.memo.isNotEmpty()) Memo(expense.memo, Modifier.weight(1.5f))
+        }
         Text(formatYen(expense.amount))
     }
+}
+
+@Composable
+private fun CategoryName(name: String, modifier: Modifier = Modifier) {
+    Text(name, modifier = modifier, maxLines = 1, overflow = TextOverflow.Ellipsis)
+}
+
+@Composable
+private fun Memo(memo: String, modifier: Modifier = Modifier) {
+    Text(
+        memo,
+        modifier = modifier,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Preview(showBackground = true)
